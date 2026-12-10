@@ -1,0 +1,12 @@
+{
+  "format": "max",
+  "format_version": "0.1",
+  "app_id": "org.maxos.examples.hello",
+  "name": "Hello MAX",
+  "version": "0.1.0",
+  "publisher": "MAX OS Example",
+  "entry": "payload/app.elf",
+  "abi": "max-native-x86_64",
+  "permissions": [],
+  "assets": "assets/"
+}
