@@ -1,0 +1,16 @@
+# Build outputs
+/build/
+/dist/
+/*.iso
+*.o
+*.a
+*.elf
+*.bin
+*.img
+
+# Tool caches
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
