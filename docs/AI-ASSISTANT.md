@@ -125,3 +125,7 @@ docs/AI-ASSISTANT.md     this specification
 - MAX OS does not ship with a hard-coded API key.
 - API connectivity does not guarantee free usage; provider pricing, quotas, and terms apply.
 - No single universal API schema is assumed. Provider adapters are required.
+
+## Current prototype
+
+A host-side setup wizard is available at `tools/max_ai_setup.py`. See [AI-SETUP.md](AI-SETUP.md) for installation and use. It stores credentials in the host OS keyring and is not yet integrated into a MAX OS Settings UI or running MAX AI service.
