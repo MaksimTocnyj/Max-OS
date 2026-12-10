@@ -29,10 +29,25 @@
 - [ ] Capability-based permissions
 - [ ] MAX Runtime MVP
 - [ ] Example application and SDK
+- [ ] MAX Hub package manager core
 
-## Phase 4 — devices and interface
-- [ ] Input and display abstractions
-- [ ] Desktop shell
+## Phase 4 — APK migration and compatibility
+- [ ] Safe APK metadata inspector (no execution)
+- [ ] APK compatibility report and feature matrix
+- [ ] Asset/resource importer and MAX project scaffold
+- [ ] Native porting SDK and documentation
+- [ ] Optional Android compatibility runtime research
+- [ ] Hub UI for import, install, update, and reports
+
+## Phase 5 — Android desktop experience
+- [ ] MAX Desktop launcher prototype running on Android
+- [ ] App drawer, widgets, settings, and file browser
+- [ ] Host Android app launching integration
+- [ ] MAX runtime integration where technically supported
+
+## Phase 6 — virtual machine and devices
+- [ ] QEMU x86-64 guest boot
+- [ ] Virtual disk, display, network, and input drivers
 - [ ] ARM64 virtual-machine target
 - [ ] Hardware compatibility matrix
 - [ ] Device-specific driver development
