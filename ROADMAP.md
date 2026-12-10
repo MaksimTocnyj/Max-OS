@@ -21,6 +21,7 @@
 - [ ] Scheduler and process model
 - [ ] ELF-based native executable loader
 - [ ] Minimal userspace runtime
+- [ ] Local IPC and service manager
 
 ## Phase 3 — MAX application ecosystem
 - [ ] Finalize .max container specification
@@ -51,6 +52,17 @@
 - [ ] ARM64 virtual-machine target
 - [ ] Hardware compatibility matrix
 - [ ] Device-specific driver development
+
+## Phase 7 — MAX AI
+- [ ] Define versioned local IPC/client API
+- [ ] Mock provider and assistant chat prototype
+- [ ] Provider adapter interface and one cloud API adapter
+- [ ] Secure credential vault integration
+- [ ] Tool broker and capability-based permissions
+- [ ] Confirmation-gated file/app/settings actions
+- [ ] Privacy, history, and audit controls
+- [ ] Optional local model adapter
+- [ ] Voice interface after audio permissions/services exist
 
 ## Long-term targets (not guaranteed)
 - [ ] Selected ARM64 development boards
