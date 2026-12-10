@@ -1,0 +1,10 @@
+#ifndef MAXOS_VERSION_H
+#define MAXOS_VERSION_H
+
+#define MAXOS_NAME "MAX OS"
+#define MAXOS_VERSION_MAJOR 0
+#define MAXOS_VERSION_MINOR 1
+#define MAXOS_VERSION_PATCH 0
+#define MAXOS_VERSION_STRING "0.1.0-dev"
+
+#endif
