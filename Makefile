@@ -9,11 +9,14 @@ CFLAGS := -std=gnu11 -ffreestanding -fno-stack-protector \
           -Wall -Wextra -Werror -O2 -Iinclude
 BUILD := build
 
-.PHONY: all clean toolchain-check
+.PHONY: all clean toolchain-check test
 all: $(BUILD)/kernel-main.o
 
 toolchain-check:
 	@$(CC) --version
+
+test:
+	python3 -m unittest discover -s tests -v
 
 $(BUILD):
 	mkdir -p $(BUILD)
