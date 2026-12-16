@@ -166,7 +166,7 @@ class MainActivity : Activity() {
             it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()).contains(query)
         }
         appGrid.removeAllViews()
-        val width = (resources.displayMetrics.widthPixels - dp(44)) / 4
+        val cellWidth = (resources.displayMetrics.widthPixels - dp(44)) / 4
         filtered.forEach { info ->
             val tile = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -211,7 +211,7 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ))
             appGrid.addView(tile, GridLayout.LayoutParams().apply {
-                width = width
+                width = cellWidth
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
                 setMargins(0, 0, 0, dp(4))
             })
