@@ -79,3 +79,17 @@ h1 span { background:linear-gradient(90deg,#fff,#b8e4ff 48%,#d9c4ff); color:tran
   .welcome { padding-top:54px; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none !important; scroll-behavior:auto !important; } }
+
+
+/* Interactive prototype controls */
+.brightness { width:100%; }
+.brightness input { flex:1; min-width:0; accent-color:#c8e5ff; }
+.brightness-track { margin-top:10px; }
+.dock-icon { border:1px solid rgba(255,255,255,.32); color:#fff; cursor:pointer; }
+.app-dialog { width:min(390px,calc(100% - 32px)); margin:auto; padding:26px; border:1px solid rgba(255,255,255,.35); border-radius:26px; color:var(--text); background:linear-gradient(145deg,rgba(42,65,105,.96),rgba(15,24,49,.96)); box-shadow:0 25px 80px rgba(0,0,0,.45); }
+.app-dialog::backdrop { background:rgba(4,8,24,.65); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.dialog-close { float:right; width:32px; height:32px; border:1px solid rgba(255,255,255,.2); border-radius:50%; color:white; background:rgba(255,255,255,.12); font-size:20px; cursor:pointer; }
+.dialog-title { margin:12px 0; font-size:24px; }
+.dialog-description,.dialog-footnote { color:var(--muted); }
+.dialog-footnote { margin-top:22px; font-size:11px; }
+.toggle:focus-visible,.app:focus-visible,.dock-icon:focus-visible,.dialog-close:focus-visible { outline:2px solid #fff; outline-offset:3px; }
