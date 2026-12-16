@@ -5,6 +5,19 @@
 - [x] Define initial package-format goals
 - [ ] Choose project license and contribution policy
 
+## Phase 0.5 — interactive visual prototypes
+- [x] Desktop responsive layout and Liquid Glass styling
+- [x] Mobile responsive home-screen prototype
+- [x] Watch face prototype with live local time/date
+- [x] App-tile information dialogs
+- [x] Demo quick-setting toggles with accessible state
+- [x] Demo brightness slider
+- [x] Manual test checklist and explicit prototype limitations
+- [ ] Browser-based manual QA on desktop and mobile browsers
+- [ ] Automated browser tests in CI
+
+These prototypes are UI demonstrations only. Their controls do not operate real device hardware or system services.
+
 ## Phase 1 — x86-64 kernel bring-up
 - [ ] Boot protocol integration
 - [ ] Serial console and panic reporting
