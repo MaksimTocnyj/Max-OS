@@ -1,0 +1,241 @@
+package org.maxos.launcher
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.GridLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class MainActivity : Activity() {
+    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var clock: TextView
+    private lateinit var date: TextView
+    private lateinit var search: EditText
+    private lateinit var appGrid: GridLayout
+    private var apps: List<android.content.pm.ResolveInfo> = emptyList()
+
+    private val tick = object : Runnable {
+        override fun run() {
+            if (::clock.isInitialized) {
+                clock.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                date.text = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date())
+            }
+            handler.postDelayed(this, 1000L)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.rgb(17, 24, 42)
+        window.navigationBarColor = Color.rgb(17, 24, 42)
+        window.decorView.systemUiVisibility = 0
+        buildHome()
+        loadApps()
+        handler.post(tick)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::appGrid.isInitialized) loadApps()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(tick)
+        super.onDestroy()
+    }
+
+    private fun buildHome() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(28), dp(22), dp(16))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(13, 20, 39), Color.rgb(35, 48, 76), Color.rgb(18, 30, 52))
+            )
+        }
+
+        val brand = TextView(this).apply {
+            text = "MAX OS"
+            textSize = 14f
+            letterSpacing = 0.28f
+            setTextColor(Color.rgb(194, 214, 255))
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        root.addView(brand, matchWrap())
+
+        clock = TextView(this).apply {
+            text = "--:--"
+            textSize = 58f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            setPadding(0, dp(30), 0, 0)
+        }
+        root.addView(clock, matchWrap())
+
+        date = TextView(this).apply {
+            textSize = 15f
+            setTextColor(Color.rgb(205, 215, 235))
+            setPadding(0, 0, 0, dp(22))
+        }
+        root.addView(date, matchWrap())
+
+        val glass = GradientDrawable().apply {
+            setColor(Color.argb(42, 255, 255, 255))
+            cornerRadius = dp(24).toFloat()
+            setStroke(dp(1), Color.argb(48, 255, 255, 255))
+        }
+        search = EditText(this).apply {
+            hint = "Поиск приложений"
+            setHintTextColor(Color.rgb(190, 199, 218))
+            setTextColor(Color.WHITE)
+            textSize = 16f
+            singleLine = true
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            background = glass
+            setPadding(dp(18), dp(13), dp(18), dp(13))
+            setOnEditorActionListener { _, _, _ -> renderApps(); true }
+            addTextChangedListener(SimpleTextWatcher { renderApps() })
+        }
+        root.addView(search, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(52)
+        ))
+
+        val section = TextView(this).apply {
+            text = "ПРИЛОЖЕНИЯ"
+            textSize = 11f
+            letterSpacing = 0.18f
+            setTextColor(Color.rgb(184, 201, 231))
+            setPadding(dp(3), dp(22), 0, dp(10))
+        }
+        root.addView(section, matchWrap())
+
+        val scroll = ScrollView(this).apply {
+            isFillViewport = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+        }
+        appGrid = GridLayout(this).apply {
+            columnCount = 4
+            useDefaultMargins = false
+            alignmentMode = GridLayout.ALIGN_BOUNDS
+        }
+        scroll.addView(appGrid, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        root.addView(scroll, LinearLayout.LayoutParams(0, 0, 1f))
+
+        val bottom = TextView(this).apply {
+            text = "MAX Launcher  •  Preview 0.1"
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(151, 169, 203))
+            setPadding(0, dp(14), 0, 0)
+        }
+        root.addView(bottom, matchWrap())
+        setContentView(root)
+    }
+
+    private fun loadApps() {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        apps = packageManager.queryIntentActivities(intent, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+        renderApps()
+    }
+
+    private fun renderApps() {
+        if (!::appGrid.isInitialized) return
+        val query = if (::search.isInitialized) search.text.toString().trim()
+            .lowercase(Locale.getDefault()) else ""
+        val filtered = apps.filter {
+            it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()).contains(query)
+        }
+        appGrid.removeAllViews()
+        val width = (resources.displayMetrics.widthPixels - dp(44)) / 4
+        filtered.forEach { info ->
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(4), dp(10), dp(4), dp(12))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    val launch = packageManager.getLaunchIntentForPackage(info.activityInfo.packageName)
+                    if (launch != null) {
+                        try { startActivity(launch) }
+                        catch (_: Exception) {
+                            Toast.makeText(this@MainActivity, "Не удалось открыть приложение", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+            val icon = TextView(this).apply {
+                text = " "
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(19).toFloat()
+                    setColor(Color.argb(45, 255, 255, 255))
+                    setStroke(dp(1), Color.argb(55, 255, 255, 255))
+                }
+                val drawable = info.loadIcon(packageManager)
+                drawable.setBounds(0, 0, dp(34), dp(34))
+                setCompoundDrawables(null, drawable, null, null)
+            }
+            tile.addView(icon, LinearLayout.LayoutParams(dp(62), dp(62)))
+            val label = TextView(this).apply {
+                text = info.loadLabel(packageManager)
+                textSize = 11f
+                gravity = Gravity.CENTER
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setTextColor(Color.WHITE)
+                setPadding(0, dp(6), 0, 0)
+            }
+            tile.addView(label, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            appGrid.addView(tile, GridLayout.LayoutParams().apply {
+                width = width
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                setMargins(0, 0, 0, dp(4))
+            })
+        }
+        if (filtered.isEmpty()) {
+            val empty = TextView(this).apply {
+                text = "Ничего не найдено"
+                setTextColor(Color.LTGRAY)
+                setPadding(dp(8), dp(12), 0, 0)
+            }
+            appGrid.addView(empty)
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun matchWrap() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    )
+}
+
+private class SimpleTextWatcher(private val changed: () -> Unit) :
+    android.text.TextWatcher {
+    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = changed()
+    override fun afterTextChanged(s: android.text.Editable?) = Unit
+}
