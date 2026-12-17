@@ -18,7 +18,8 @@
         "grid_columns": 4,
         "icon_size_dp": 52,
         "animation": "spring",
-        "widget_suggestions": true
+        "camera_shortcut": false,
+        "calendar_widget_pinned": false
       }
     },
     "power.profile": {
