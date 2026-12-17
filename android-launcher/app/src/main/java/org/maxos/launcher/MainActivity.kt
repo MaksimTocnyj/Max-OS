@@ -28,6 +28,9 @@ class MainActivity : Activity() {
     private lateinit var date: TextView
     private lateinit var search: EditText
     private lateinit var appGrid: GridLayout
+    private lateinit var widgetBoard: LinearLayout
+    private val widgetPrefs by lazy { getSharedPreferences("max_home_widgets", MODE_PRIVATE) }
+    private val widgetOptions = arrayOf("Часы", "Дата", "Батарея", "Заметки", "Быстрые действия")
     private var apps: List<android.content.pm.ResolveInfo> = emptyList()
 
     private val tick = object : Runnable {
@@ -94,6 +97,38 @@ class MainActivity : Activity() {
             setPadding(0, 0, 0, dp(22))
         }
         root.addView(date, matchWrap())
+
+        val widgetHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val widgetTitle = TextView(this).apply {
+            text = "МОИ ВИДЖЕТЫ"
+            textSize = 11f
+            letterSpacing = 0.16f
+            setTextColor(Color.rgb(184, 201, 231))
+        }
+        widgetHeader.addView(widgetTitle, LinearLayout.LayoutParams(0, dp(42), 1f))
+        val addWidget = TextView(this).apply {
+            text = "+ Добавить"
+            textSize = 12f
+            setTextColor(Color.rgb(220, 231, 255))
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(18).toFloat()
+                setColor(Color.argb(48, 255, 255, 255))
+                setStroke(dp(1), Color.argb(60, 255, 255, 255))
+            }
+            setOnClickListener { configureWidgets() }
+        }
+        widgetHeader.addView(addWidget)
+        root.addView(widgetHeader, matchWrap())
+        widgetBoard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4), 0, dp(8))
+        }
+        root.addView(widgetBoard, matchWrap())
+        renderWidgets()
 
         val glass = GradientDrawable().apply {
             setColor(Color.argb(42, 255, 255, 255))
@@ -286,6 +321,98 @@ class MainActivity : Activity() {
             })
         }
         return visible.size
+    }
+
+
+    private fun configureWidgets() {
+        val selected = widgetPrefs.getStringSet("selected", setOf("Часы", "Батарея", "Быстрые действия"))?.toMutableSet() ?: mutableSetOf()
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Виджеты рабочего стола")
+            .setMultiChoiceItems(widgetOptions, widgetOptions.map { selected.contains(it) }.toBooleanArray()) { _, which, checked ->
+                if (checked) selected.add(widgetOptions[which]) else selected.remove(widgetOptions[which])
+            }
+            .setPositiveButton("Применить") { _, _ ->
+                widgetPrefs.edit().putStringSet("selected", selected.toSet()).apply()
+                renderWidgets()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    private fun renderWidgets() {
+        if (!::widgetBoard.isInitialized) return
+        widgetBoard.removeAllViews()
+        val selected = widgetPrefs.getStringSet("selected", setOf("Часы", "Батарея", "Быстрые действия")) ?: emptySet()
+        selected.forEach { name ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(15), dp(11), dp(15), dp(11))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(18).toFloat()
+                    setColor(Color.argb(38, 255, 255, 255))
+                    setStroke(dp(1), Color.argb(50, 255, 255, 255))
+                }
+            }
+            val heading = TextView(this).apply {
+                text = name.uppercase(Locale.getDefault())
+                textSize = 10f
+                letterSpacing = 0.12f
+                setTextColor(Color.rgb(180, 199, 230))
+            }
+            card.addView(heading)
+            val value = TextView(this).apply {
+                textSize = 18f
+                setTextColor(Color.WHITE)
+                setPadding(0, dp(4), 0, 0)
+            }
+            when (name) {
+                "Часы" -> value.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                "Дата" -> value.text = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date())
+                "Батарея" -> {
+                    val battery = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                    val level = battery?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                    val scale = battery?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100) ?: 100
+                    value.text = if (level >= 0 && scale > 0) "Заряд: ${level * 100 / scale}%" else "Состояние батареи недоступно"
+                }
+                "Заметки" -> {
+                    value.text = widgetPrefs.getString("note", "Нажми, чтобы добавить заметку") ?: ""
+                    card.setOnClickListener {
+                        val input = EditText(this).apply {
+                            setText(widgetPrefs.getString("note", ""))
+                            hint = "Твоя заметка"
+                        }
+                        android.app.AlertDialog.Builder(this@MainActivity)
+                            .setTitle("Заметки MAX")
+                            .setView(input)
+                            .setPositiveButton("Сохранить") { _, _ ->
+                                widgetPrefs.edit().putString("note", input.text.toString()).apply()
+                                renderWidgets()
+                            }
+                            .setNegativeButton("Отмена", null)
+                            .show()
+                    }
+                }
+                "Быстрые действия" -> {
+                    value.text = "Настройки     Телефон     Defender"
+                    card.setOnClickListener {
+                        val actions = arrayOf("Настройки", "Телефон", "MAX Defender")
+                        android.app.AlertDialog.Builder(this@MainActivity)
+                            .setTitle("Быстрые действия")
+                            .setItems(actions) { _, which ->
+                                when (which) {
+                                    0 -> startSystemIntent(Intent(android.provider.Settings.ACTION_SETTINGS))
+                                    1 -> startActivity(Intent(this@MainActivity, MaxPhoneActivity::class.java))
+                                    2 -> startActivity(Intent(this@MainActivity, DefenderActivity::class.java))
+                                }
+                            }.show()
+                    }
+                }
+            }
+            card.addView(value)
+            widgetBoard.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = dp(7)
+            })
+        }
     }
 
     private fun startSystemIntent(intent: Intent) {
