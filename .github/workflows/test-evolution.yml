@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "API.py"
+      - "services/max-ai/**"
       - "evolution/**"
       - "genome/**"
       - "tests/**"
