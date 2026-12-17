@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "system": "MAX OS Evolution",
+  "policy": {
+    "telemetry": "opt_in",
+    "storage": "local_only",
+    "cloud_sync": false,
+    "automatic_apply": false,
+    "require_user_approval": true,
+    "rollback_enabled": true,
+    "max_mutations_per_cycle": 2
+  },
+  "modules": {
+    "ui.launcher": {
+      "version": "0.1.0",
+      "enabled": true,
+      "traits": {
+        "grid_columns": 4,
+        "icon_size_dp": 52,
+        "animation": "spring",
+        "widget_suggestions": true
+      }
+    },
+    "power.profile": {
+      "version": "0.1.0",
+      "enabled": true,
+      "traits": {
+        "profile": "balanced",
+        "background_preload": false
+      }
+    },
+    "defender.policy": {
+      "version": "0.1.0",
+      "enabled": true,
+      "traits": {
+        "protection_level": "standard",
+        "allow_network_vpn_suggestions": true
+      }
+    }
+  },
+  "device": {
+    "form_factor": "phone",
+    "hardware_profile": "device-specific",
+    "portability": "shared-genome-device-adapter"
+  }
+}
