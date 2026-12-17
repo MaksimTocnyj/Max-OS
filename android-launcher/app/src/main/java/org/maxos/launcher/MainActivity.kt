@@ -135,7 +135,7 @@ class MainActivity : Activity() {
             overScrollMode = View.OVER_SCROLL_NEVER
         }
         appGrid = GridLayout(this).apply {
-            columnCount = 4
+            columnCount = 3
             useDefaultMargins = false
             alignmentMode = GridLayout.ALIGN_BOUNDS
         }
@@ -145,7 +145,7 @@ class MainActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         val bottom = TextView(this).apply {
-            text = "MAX OS  •  Preview 0.2.1"
+            text = "MAX OS  •  Preview 0.3"
             textSize = 11f
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(151, 169, 203))
@@ -172,7 +172,7 @@ class MainActivity : Activity() {
         }
         appGrid.removeAllViews()
         val builtInCount = addBuiltInApps(query)
-        val cellWidth = (resources.displayMetrics.widthPixels - dp(44)) / 4
+        val cellWidth = 0
         filtered.forEach { info ->
             val tile = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -203,7 +203,8 @@ class MainActivity : Activity() {
                 drawable.setBounds(0, 0, dp(34), dp(34))
                 setCompoundDrawables(null, drawable, null, null)
             }
-            tile.addView(icon, LinearLayout.LayoutParams(dp(62), dp(62)))
+            icon.contentDescription = if (filteredLabelFallback()) "Значок приложения" else null
+            tile.addView(icon, LinearLayout.LayoutParams(dp(68), dp(68)))
             val label = TextView(this).apply {
                 text = info.loadLabel(packageManager)
                 textSize = 11f
@@ -219,6 +220,7 @@ class MainActivity : Activity() {
             appGrid.addView(tile, GridLayout.LayoutParams().apply {
                 width = cellWidth
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                 setMargins(0, 0, 0, dp(4))
             })
         }
