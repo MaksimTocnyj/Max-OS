@@ -16,11 +16,11 @@ static void write(const char *s, uint8_t color) {
 
 static void serial_init(void) {
     const uint16_t p = 0x3F8;
-    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x00), "Nd"(p + 1));
-    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x80), "Nd"(p + 3));
+    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x00), "Nd"((uint16_t)(p + 1)));
+    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x80), "Nd"((uint16_t)(p + 3)));
     __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x03), "Nd"(p));
-    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x00), "Nd"(p + 1));
-    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x03), "Nd"(p + 3));
+    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x00), "Nd"((uint16_t)(p + 1)));
+    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x03), "Nd"((uint16_t)(p + 3)));
 }
 static void serial_char(char c) {
     uint8_t ready;
