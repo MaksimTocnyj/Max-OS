@@ -11,6 +11,9 @@ header_start:
 header_end:
 
 .section .bss
+.align 8
+boot_magic: .skip 8
+boot_info: .skip 8
 .align 16
 stack_bottom:
 .skip 16384
@@ -41,8 +44,8 @@ gdt64_ptr:
 _start:
     cli
     mov $stack_top, %esp
-    mov %eax, %esi
-    mov %ebx, %edi
+    mov %eax, boot_magic
+    mov %ebx, boot_info
 
     # Identity-map the first 1 GiB using 2 MiB pages.
     mov $pml4, %eax
@@ -93,8 +96,8 @@ long_mode_start:
     mov %ax, %gs
     mov $stack_top, %rsp
     and $-16, %rsp
-    mov %esi, %edi
-    mov %ebx, %esi
+    mov boot_magic(%rip), %edi
+    mov boot_info(%rip), %esi
     call kernel_main
 2:
     hlt
