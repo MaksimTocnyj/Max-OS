@@ -9,7 +9,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="MAX Launcher"
+        android:label="MAX OS"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity android:name=".DefenderActivity" android:exported="false" />
