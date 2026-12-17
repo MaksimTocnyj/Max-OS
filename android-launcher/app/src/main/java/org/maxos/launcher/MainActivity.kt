@@ -142,10 +142,10 @@ class MainActivity : Activity() {
         scroll.addView(appGrid, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
-        root.addView(scroll, LinearLayout.LayoutParams(0, 0, 1f))
+        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         val bottom = TextView(this).apply {
-            text = "MAX Launcher  •  Preview 0.1"
+            text = "MAX OS  •  Preview 0.2.1"
             textSize = 11f
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(151, 169, 203))
