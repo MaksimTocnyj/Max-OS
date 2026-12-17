@@ -236,7 +236,7 @@ class MainActivity : Activity() {
 
 
     private fun addBuiltInApps(query: String): Int {
-        val cellWidth = (resources.displayMetrics.widthPixels - dp(44)) / 4
+        val cellWidth = 0
         val builtIns = listOf(
             Triple("MAX Проводник", "📁", { openFilePicker() }),
             Triple("Настройки", "⚙️", { startSystemIntent(Intent(android.provider.Settings.ACTION_SETTINGS)) }),
@@ -281,6 +281,7 @@ class MainActivity : Activity() {
             appGrid.addView(tile, GridLayout.LayoutParams().apply {
                 width = cellWidth
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                 setMargins(0, 0, 0, dp(4))
             })
         }
