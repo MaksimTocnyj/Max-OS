@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -12,7 +12,7 @@
         android:label="MAX OS"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
-        <activity android:name=".DefenderActivity" android:exported="false" />
+        <activity android:name=".MaxAIActivity" android:exported="false" />\n        <activity android:name=".DefenderActivity" android:exported="false" />
         <activity android:name=".MaxPhoneActivity" android:exported="false" />
         <activity android:name=".MaxTerminalActivity" android:exported="false" />
         <activity
