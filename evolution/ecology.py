@@ -128,3 +128,72 @@ def immune_decision(signature: str, known_bad_signatures: set[str]) -> dict:
     known = signature in known_bad_signatures
     return {"decision": "quarantine_and_rollback" if known else "isolate_and_test",
             "known_failure": known, "auto_disable_security": False}
+
+
+def make_presence_beacon(device_id: str, form_factor: str, capabilities: list[str],
+                         battery_band: str, availability: str, ttl_seconds: int = 15) -> dict:
+    """Create privacy-minimal beacon payload; signing/encryption belongs to transport."""
+    if not device_id or form_factor not in {"pc", "phone", "watch"}:
+        raise ValueError("Invalid device identity or form factor")
+    if battery_band not in {"low", "medium", "high", "charging", "unknown"}:
+        raise ValueError("Invalid battery band")
+    if availability not in {"idle", "busy", "tournament", "unavailable"}:
+        raise ValueError("Invalid availability")
+    if not 1 <= ttl_seconds <= 30 or not isinstance(capabilities, list):
+        raise ValueError("Invalid beacon TTL or capabilities")
+    safe_caps = sorted({c for c in capabilities if isinstance(c, str) and 0 < len(c) <= 48})
+    return {"device_id": device_id, "form_factor": form_factor,
+            "capabilities": safe_caps, "battery_band": battery_band,
+            "availability": availability, "ttl_seconds": ttl_seconds,
+            "raw_sensor_data_included": False}
+
+
+def accept_presence_beacon(beacon: dict, authenticated: bool, age_seconds: int) -> dict:
+    """Only fresh authenticated presence can contribute to quorum."""
+    if not isinstance(beacon, dict):
+        raise ValueError("Malformed presence beacon")
+    valid = (authenticated and 0 <= age_seconds <= beacon.get("ttl_seconds", 0)
+             and beacon.get("form_factor") in {"pc", "phone", "watch"})
+    return {"accepted": bool(valid),
+            "reason": "fresh_authenticated_peer" if valid else "stale_or_untrusted",
+            "device_id": beacon.get("device_id") if valid else None}
+
+
+def horizontal_gene_transfer(package: dict, *, authenticated: bool,
+                             signature_valid: bool, supported_abi: str,
+                             sandbox_passed: bool, owner_approved: bool) -> dict:
+    """Transfer is staged through quarantine; no received code is executed."""
+    quarantined = quarantine_gene(package, authenticated and signature_valid, supported_abi)
+    if quarantined["status"] == "rejected":
+        return quarantined
+    if not authenticated or not signature_valid or package.get("abi") != supported_abi:
+        return {**quarantined, "status": "quarantined", "activation": "blocked"}
+    if not sandbox_passed or not owner_approved:
+        return {**quarantined, "status": "quarantined",
+                "activation": "awaiting_sandbox" if not sandbox_passed else "awaiting_owner"}
+    return {**quarantined, "status": "staged",
+            "activation": "staged_for_health_check", "executable": False}
+
+
+def pareto_rankings(candidates: list[dict]) -> dict:
+    """Expose named optimization niches while preserving Pareto trade-offs."""
+    return {
+        "max_performance": pareto_front(candidates, ("fps",), ("frame_time_ms", "latency_ms")),
+        "max_battery": pareto_front(candidates, ("battery_minutes",), ("temperature_c",)),
+        "max_privacy": pareto_front(candidates, ("local_data_score",), ("network_egress_bytes",)),
+        "max_reliability": pareto_front(candidates, ("uptime_score",), ("crash_count",)),
+    }
+
+
+def fitness_vector(metrics: dict) -> dict:
+    """Validate a small, explicit multi-objective metric vector; no scalar winner."""
+    allowed = {"fps", "frame_time_ms", "latency_ms", "battery_minutes",
+               "temperature_c", "crash_count", "privacy_score", "user_rating"}
+    if not isinstance(metrics, dict) or not metrics or not set(metrics).issubset(allowed):
+        raise ValueError("Fitness vector contains unknown or missing metrics")
+    clean = {}
+    for key, value in metrics.items():
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+            raise ValueError("Fitness metrics must be non-negative numbers")
+        clean[key] = value
+    return clean
