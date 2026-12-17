@@ -2,7 +2,7 @@
   "schema_version": 1,
   "system": "MAX OS Evolution",
   "policy": {
-    "telemetry": "opt_in",
+    "telemetry": "disabled_by_default",
     "storage": "local_only",
     "cloud_sync": false,
     "automatic_apply": false,
