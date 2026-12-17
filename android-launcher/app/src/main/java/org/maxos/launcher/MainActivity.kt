@@ -180,7 +180,7 @@ class MainActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         val bottom = TextView(this).apply {
-            text = "MAX OS  •  Preview 0.3.2"
+            text = "MAX OS  •  Android Emulator Preview 0.4.0"
             textSize = 11f
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(151, 169, 203))
@@ -277,7 +277,7 @@ class MainActivity : Activity() {
             Triple("Настройки", "⚙️", { startSystemIntent(Intent(android.provider.Settings.ACTION_SETTINGS)) }),
             Triple("MAX Market", "🛍️", { showMaxPage("MAX Market", "Магазин приложений MAX. Каталог и установка приложений будут подключены в следующих версиях.") }),
             Triple("MaxGram", "✉️", { showMaxPage("MaxGram", "Отдельный мессенджер экосистемы MAX. Здесь появится вход через MAX ID и список чатов.") }),
-            Triple("MAX AI", "✦", { showMaxPage("MAX AI", "ИИ-помощник MAX. Подключение к MAX AI API будет добавлено в следующем этапе.") }),
+            Triple("MAX AI", "✦", { startActivity(Intent(this, MaxAIActivity::class.java)) }),
             Triple("Телефон", "☎️", { startActivity(Intent(this, MaxPhoneActivity::class.java)) }),
             Triple("Контакты", "👤", { startSystemIntent(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("content://contacts/people/"))) }),
             Triple("Сообщения", "💬", { startSystemIntent(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))) }),
