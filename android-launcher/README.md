@@ -1,52 +1,39 @@
-# MAX Launcher for Android — Preview 0.1
+# MAX OS — Android Emulator Preview 0.4.0
 
-This is an Android home-screen launcher prototype for testing the MAX OS visual
-direction on a real phone. It runs **on top of Android**; it is not the MAX OS
-kernel, does not replace Android, and does not install a new operating system.
+This project is an Android-hosted preview of the MAX OS experience. It installs as a selectable Home app and provides a MAX-style shell. It is **not yet a standalone mobile operating system** and does not replace Android's kernel, drivers, radio stack, lock screen, notification shade, or security model.
 
-## Current features
+## Included in this preview
 
-- Can be selected as the Android Home app.
-- Displays a MAX OS-styled home screen, live clock, and date.
-- Lists launchable apps installed on the device.
-- Opens selected apps and filters the app list as you type.
-- Uses a translucent glass-like visual treatment with a non-blur fallback.
+- MAX OS home screen with clock, date, app search, and installed-app grid.
+- Configurable home widgets: clock, date, battery level, local notes, and quick actions.
+- Built-in entry points for MAX Explorer (system document picker), Settings, MAX Defender, MAX Terminal, MAX Phone, and MAX AI.
+- MAX AI connection screen for a user-supplied HTTPS API endpoint and bearer token.
+- MAX Market and MaxGram preview entry points; these are UI placeholders and are not yet connected to a store or messaging backend.
+- CI workflow that builds a debug APK and uploads it as a GitHub Actions artifact.
 
-## Build an APK
+## Build
 
-Open the `android-launcher` directory in Android Studio (Giraffe or newer),
-allow Gradle sync, then choose **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+Requirements: Android SDK, Android platform 35, and JDK 17.
 
-The debug APK is normally written to:
-
-`app/build/outputs/apk/debug/app-debug.apk`
-
-Alternatively, with Android SDK and JDK 17 installed:
+From this directory:
 
 ```sh
 gradle assembleDebug
 ```
 
-## Install and select as Home
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-1. Transfer the debug APK to the Android phone and install it. Allow installation
-   from that source if Android asks.
-2. Press the Home button or use the system's default-app settings.
-3. Choose **MAX Launcher** as the Home app.
-4. To return to the previous launcher, open Android Settings → Apps → Default apps
-   → Home app and select the original launcher. The exact menu labels vary by phone.
+## Install
 
-## Compatibility
+Download the `MAX-Launcher-debug-APK` artifact from the latest successful **Build MAX Android Launcher** workflow run, extract the ZIP, and install `app-debug.apk` on an Android 8.0+ device. Android may ask you to allow installation from the app used to open the APK. Select MAX OS as the Home app when prompted.
 
-- Minimum Android version: Android 8.0 (API 26).
-- Target SDK: API 35.
-- Designed as a generic Android launcher; device vendors may customize Home-app
-  selection and package visibility behavior.
-- No special permissions, root, bootloader unlock, or data wipe are required.
+## MAX AI API contract
 
-## Known limitations
+The current client sends an HTTPS POST request with a JSON body containing `message`, and an `Authorization: Bearer …` header. It currently expects a JSON response with an `answer` string. This is a provisional client contract; it must be matched by the server implementation before MAX AI can work end-to-end. Keep production credentials out of source control.
 
-This is an early launcher proof of concept, not a complete phone OS. It does not
-replace Android system settings, lock screen, status bar, notification shade,
-radio stack, drivers, or security model. It currently has no widgets, wallpaper
-picker, app folders, gestures, app store, MAX account/sync, or .max runtime.
+## Current limitations
+
+- MAX Market and MaxGram are not functional backend services yet.
+- MAX ID, cloud sync, app installation/runtime, notifications, permissions center, and system-level settings integration are not implemented.
+- The MAX AI screen is a configurable API client, not an offline model or a bundled AI engine.
+- This Android build is an emulator/shell preview, not the independent GENE kernel. The x86-64 kernel is a separate experimental boot target.
