@@ -14,3 +14,11 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Secrets and local AI configuration
+.env
+.env.*
+!.env.example
+*.token
+*.secret
+config/local-ai.json
