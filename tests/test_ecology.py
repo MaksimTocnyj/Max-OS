@@ -39,4 +39,33 @@ class GeneEcologyTests(unittest.TestCase):
  def test_immune_memory_quarantines_known_failure(self):
   self.assertEqual(ecology.immune_decision("abc",{"abc"})["decision"],"quarantine_and_rollback")
 
+ def test_presence_beacon_has_no_raw_sensor_data(self):
+  b=ecology.make_presence_beacon("pc-1","pc",["gpu.compute"],"high","busy")
+  self.assertFalse(b["raw_sensor_data_included"])
+  self.assertTrue(ecology.accept_presence_beacon(b,True,3)["accepted"])
+  self.assertFalse(ecology.accept_presence_beacon(b,False,3)["accepted"])
+ def test_stale_beacon_is_rejected(self):
+  b=ecology.make_presence_beacon("watch-1","watch",["heart_rate"],"medium","idle",ttl_seconds=10)
+  self.assertFalse(ecology.accept_presence_beacon(b,True,11)["accepted"])
+ def test_gene_transfer_requires_sandbox_and_owner_approval(self):
+  p={"gene_id":"power.save","abi":"v1","capabilities":["power"]}
+  r=ecology.horizontal_gene_transfer(p,authenticated=True,signature_valid=True,
+      supported_abi="v1",sandbox_passed=True,owner_approved=False)
+  self.assertEqual(r["status"],"quarantined")
+  self.assertEqual(r["activation"],"awaiting_owner")
+  self.assertFalse(r["executable"])
+ def test_gene_transfer_stages_only_after_all_checks(self):
+  p={"gene_id":"power.save","abi":"v1","capabilities":["power"]}
+  r=ecology.horizontal_gene_transfer(p,authenticated=True,signature_valid=True,
+      supported_abi="v1",sandbox_passed=True,owner_approved=True)
+  self.assertEqual(r["status"],"staged")
+  self.assertFalse(r["executable"])
+ def test_protected_capability_cannot_transfer(self):
+  p={"gene_id":"kernel.patch","abi":"v1","capabilities":["kernel"]}
+  r=ecology.horizontal_gene_transfer(p,authenticated=True,signature_valid=True,
+      supported_abi="v1",sandbox_passed=True,owner_approved=True)
+  self.assertEqual(r["status"],"rejected")
+ def test_fitness_vector_rejects_untrusted_dimensions(self):
+  with self.assertRaises(ValueError): ecology.fitness_vector({"secret":1})
+
 if __name__=="__main__": unittest.main()
