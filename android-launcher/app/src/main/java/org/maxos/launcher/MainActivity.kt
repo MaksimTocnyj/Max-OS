@@ -171,7 +171,7 @@ class MainActivity : Activity() {
             it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()).contains(query)
         }
         appGrid.removeAllViews()
-        addBuiltInApps()
+        val builtInCount = addBuiltInApps(query)
         val cellWidth = (resources.displayMetrics.widthPixels - dp(44)) / 4
         filtered.forEach { info ->
             val tile = LinearLayout(this).apply {
@@ -222,7 +222,7 @@ class MainActivity : Activity() {
                 setMargins(0, 0, 0, dp(4))
             })
         }
-        if (filtered.isEmpty()) {
+        if (filtered.isEmpty() && builtInCount == 0) {
             val empty = TextView(this).apply {
                 text = "Ничего не найдено"
                 setTextColor(Color.LTGRAY)
@@ -233,7 +233,7 @@ class MainActivity : Activity() {
     }
 
 
-    private fun addBuiltInApps() {
+    private fun addBuiltInApps(query: String): Int {
         val cellWidth = (resources.displayMetrics.widthPixels - dp(44)) / 4
         val builtIns = listOf(
             Triple("MAX Проводник", "📁", { openFilePicker() }),
@@ -246,7 +246,8 @@ class MainActivity : Activity() {
             Triple("Сообщения", "💬", { startSystemIntent(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))) }),
             Triple("Браузер", "🌐", { startSystemIntent(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://example.com"))) })
         )
-        builtIns.forEach { item ->
+        val visible = builtIns.filter { it.first.lowercase(Locale.getDefault()).contains(query) }
+        visible.forEach { item ->
             val tile = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -281,6 +282,7 @@ class MainActivity : Activity() {
                 setMargins(0, 0, 0, dp(4))
             })
         }
+        return visible.size
     }
 
     private fun startSystemIntent(intent: Intent) {
