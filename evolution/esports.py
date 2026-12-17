@@ -1,6 +1,5 @@
 """GENE esports phenotype and multi-device quorum reference logic."""
 from __future__ import annotations
-from dataclasses import dataclass
 from enum import Enum
 from typing import Iterable
 
@@ -12,13 +11,14 @@ class Profile(str, Enum):
     TRAINING="training"
     ROAD="road"
 
-@dataclass(frozen=True)
 class DevicePeer:
-    device_id: str
-    body: str
-    authenticated: bool
-    last_seen_seconds_ago: int
-    tournament_ready: bool = False
+    def __init__(self, device_id: str, body: str, authenticated: bool,
+                 last_seen_seconds_ago: int, tournament_ready: bool = False):
+        self.device_id = device_id
+        self.body = body
+        self.authenticated = authenticated
+        self.last_seen_seconds_ago = last_seen_seconds_ago
+        self.tournament_ready = tournament_ready
 
 def eligible_quorum(peers: Iterable[DevicePeer], now_window_seconds: int = 30):
     fresh=[p for p in peers if p.authenticated and 0 <= p.last_seen_seconds_ago <= now_window_seconds and p.body in {"pc","phone","watch"}]
