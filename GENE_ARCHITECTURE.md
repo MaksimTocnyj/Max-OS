@@ -82,6 +82,28 @@ Tournament phenotype: lock configuration, pause noncritical updates, apply allow
 7. User data and Red-List modules are never garbage-collected automatically.
 8. Emergency, accessibility and user-allowlisted alerts override focus profiles.
 
+
+
+## 8A. Unified evolutionary genome and MAX AI
+
+The complete design combines the original genome/mutation model with the ecology and esports model. The canonical schema is `genome/core.gen` (schema v3): immutable base genome, epigenetic contexts, evolution cadence, multi-objective fitness, resource ecology, colony protocol and AI safety policy. A phenotype changes gene expression without rewriting the base genome.
+
+The implementation is deliberately layered:
+- `evolution/engine.py`: bounded, explainable, owner-approved configuration mutations and snapshot rollback.
+- `evolution/ecology.py`: epigenetic expression, quarantined transfer, symbiogenesis, fossils/Red List, metabolic budgets, Pareto selection, dream-cycle decisions, hormesis, immune memory and privacy-minimal colony beacons.
+- `evolution/esports.py`: tournament/training/road phenotype policy and authenticated multi-device quorum.
+- `API.py`: MAX AI advisory client. It reads `MAX_AI_TOKEN` and `MAX_AI_CHAT_URL` from environment variables, requires HTTPS for remote endpoints, and returns text proposals only. The AI cannot apply mutations, execute generated code or alter protected capabilities.
+
+MAX AI receives only the context explicitly passed by the caller. Telemetry and biometric information are not automatically attached. The AI is a reasoning/advisory organ, not the genome authority. Its output must be validated by deterministic policy code and approved by the owner.
+
+Run all policy tests:
+
+```sh
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Security note: API credentials must never be committed. If a token was ever committed, deleting the current file is not enough because Git history retains earlier versions; revoke/rotate the credential at its provider and use an environment variable or secret manager.
+
 ## 9. Implementation roadmap
 
 | Stage | Deliverable | Exit condition |
