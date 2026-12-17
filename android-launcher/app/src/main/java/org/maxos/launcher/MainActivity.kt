@@ -171,6 +171,7 @@ class MainActivity : Activity() {
             it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()).contains(query)
         }
         appGrid.removeAllViews()
+        addBuiltInApps()
         val cellWidth = (resources.displayMetrics.widthPixels - dp(44)) / 4
         filtered.forEach { info ->
             val tile = LinearLayout(this).apply {
@@ -229,6 +230,81 @@ class MainActivity : Activity() {
             }
             appGrid.addView(empty)
         }
+    }
+
+
+    private fun addBuiltInApps() {
+        val cellWidth = (resources.displayMetrics.widthPixels - dp(44)) / 4
+        val builtIns = listOf(
+            Triple("MAX Проводник", "📁") { openFilePicker() },
+            Triple("Настройки", "⚙️") { startSystemIntent(Intent(android.provider.Settings.ACTION_SETTINGS)) },
+            Triple("MAX Market", "🛍️") { showMaxPage("MAX Market", "Магазин приложений MAX. Каталог и установка приложений будут подключены в следующих версиях.") },
+            Triple("MaxGram", "✉️") { showMaxPage("MaxGram", "Отдельный мессенджер экосистемы MAX. Здесь появится вход через MAX ID и список чатов.") },
+            Triple("MAX AI", "✦") { showMaxPage("MAX AI", "ИИ-помощник MAX. Подключение к MAX AI API будет добавлено в следующем этапе.") },
+            Triple("Телефон", "☎️") { startSystemIntent(Intent(Intent.ACTION_DIAL)) },
+            Triple("Контакты", "👤") { startSystemIntent(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("content://contacts/people/"))) },
+            Triple("Сообщения", "💬") { startSystemIntent(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))) },
+            Triple("Браузер", "🌐") { startSystemIntent(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://example.com"))) }
+        )
+        builtIns.forEach { item ->
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(4), dp(10), dp(4), dp(12))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { item.third.invoke() }
+            }
+            val icon = TextView(this).apply {
+                text = item.second
+                textSize = 27f
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(19).toFloat()
+                    setColor(Color.argb(48, 255, 255, 255))
+                    setStroke(dp(1), Color.argb(60, 255, 255, 255))
+                }
+            }
+            tile.addView(icon, LinearLayout.LayoutParams(dp(62), dp(62)))
+            val label = TextView(this).apply {
+                text = item.first
+                textSize = 11f
+                gravity = Gravity.CENTER
+                maxLines = 2
+                setTextColor(Color.WHITE)
+                setPadding(0, dp(6), 0, 0)
+            }
+            tile.addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            appGrid.addView(tile, GridLayout.LayoutParams().apply {
+                width = cellWidth
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                setMargins(0, 0, 0, dp(4))
+            })
+        }
+    }
+
+    private fun startSystemIntent(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Подходящее системное приложение не найдено", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openFilePicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            type = "*/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        startSystemIntent(intent)
+    }
+
+    private fun showMaxPage(title: String, message: String) {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton("Понятно", null)
+            .show()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
