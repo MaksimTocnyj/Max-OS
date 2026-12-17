@@ -1,0 +1,28 @@
+name: MAX Evolution tests
+
+on:
+  push:
+    paths:
+      - "evolution/**"
+      - "genome/**"
+      - "tests/test_evolution.py"
+      - ".github/workflows/test-evolution.yml"
+  pull_request:
+    paths:
+      - "evolution/**"
+      - "genome/**"
+      - "tests/test_evolution.py"
+      - ".github/workflows/test-evolution.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run MAX Evolution unit tests
+        run: python -m unittest discover -s tests -p "test_evolution.py" -v
