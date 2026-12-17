@@ -1,17 +1,17 @@
-name: MAX Evolution tests
+name: GENE Evolution and esports tests
 
 on:
   push:
     paths:
       - "evolution/**"
       - "genome/**"
-      - "tests/test_evolution.py"
+      - "tests/**"
       - ".github/workflows/test-evolution.yml"
   pull_request:
     paths:
       - "evolution/**"
       - "genome/**"
-      - "tests/test_evolution.py"
+      - "tests/**"
       - ".github/workflows/test-evolution.yml"
 
 jobs:
@@ -24,5 +24,5 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run MAX Evolution unit tests
-        run: python -m unittest discover -s tests -p "test_evolution.py" -v
+      - name: Run all GENE policy tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
