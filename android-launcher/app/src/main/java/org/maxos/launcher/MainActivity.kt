@@ -123,6 +123,11 @@ class MainActivity : Activity() {
             setTextColor(Color.rgb(184, 201, 231))
             setPadding(dp(3), dp(22), 0, dp(10))
         }
+        val defender = android.widget.Button(this).apply {
+            text = "MAX Defender"
+            setOnClickListener { startActivity(Intent(this@MainActivity, DefenderActivity::class.java)) }
+        }
+        root.addView(defender, matchWrap())
         root.addView(section, matchWrap())
 
         val scroll = ScrollView(this).apply {
