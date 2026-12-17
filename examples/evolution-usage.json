@@ -1,0 +1,13 @@
+{
+  "launch_counts": {
+    "camera": 18,
+    "browser": 24,
+    "messaging": 12,
+    "music": 9
+  },
+  "widget_opens": {
+    "calendar": 14,
+    "notes": 5,
+    "weather": 11
+  }
+}
