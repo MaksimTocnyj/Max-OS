@@ -28,7 +28,7 @@ class GeneEcologyTests(unittest.TestCase):
   r=ecology.symbiogenesis([{"id":"calendar","capabilities":["date"]},{"id":"notes","capabilities":["text"]}],"chronicle")
   self.assertFalse(r["parents_modified"]); self.assertEqual(r["capabilities"],["date","text"])
  def test_pareto_front_keeps_tradeoffs(self):
-  items=[{"id":"fps","fps":100,"battery":40},{"id":"eco","fps":70,"battery":90},{"id":"bad","fps":60,"battery":100}]
+  items=[{"id":"fps","fps":100,"battery":40},{"id":"eco","fps":70,"battery":20},{"id":"bad","fps":60,"battery":100}]
   self.assertEqual({x["id"] for x in ecology.pareto_front(items,("fps",),("battery",))},{"fps","eco"})
  def test_dream_cycle_never_auto_applies(self):
   r=ecology.dream_candidate({"id":"m1"},True,True)
