@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
-"""MAX Evolution reference engine.
-
-Consumes opt-in, locally aggregated usage summaries. It only proposes bounded
-configuration changes; it never edits system binaries, kernel settings,
-process priorities, permissions, or security policy.
-"""
+"""MAX Evolution reference engine: safe, reviewable configuration proposals."""
 from __future__ import annotations
-
 import argparse
 import copy
 import json
@@ -23,7 +17,8 @@ ALLOWED_TRAITS = {
         "grid_columns": (3, 5),
         "icon_size_dp": (40, 64),
         "animation": ("none", "spring", "fade"),
-        "widget_suggestions": (False, True),
+        "camera_shortcut": (False, True),
+        "calendar_widget_pinned": (False, True),
     },
     "power.profile": {
         "profile": ("performance", "balanced", "battery_saver"),
@@ -47,31 +42,27 @@ def save_json(path: Path, data):
 
 
 def propose(genome: dict, usage: dict) -> dict:
-    """Make deterministic suggestions from counts; no raw app names or content."""
-    candidate = copy.deepcopy(genome)
+    """Use aggregate counters only; never inspect message, file or screen content."""
     suggestions = []
     app_counts = usage.get("launch_counts", {})
     widget_counts = usage.get("widget_opens", {})
     total = sum(max(0, int(v)) for v in app_counts.values())
+    traits = genome["modules"]["ui.launcher"]["traits"]
 
-    # If the user frequently opens camera, suggest a camera shortcut/widget.
     camera = max(0, int(app_counts.get("camera", 0)))
-    if total and camera / total >= 0.20:
+    if total and camera / total >= 0.20 and not traits.get("camera_shortcut", False):
         suggestions.append({
-            "module": "ui.launcher",
-            "trait": "widget_suggestions",
-            "from": candidate["modules"]["ui.launcher"]["traits"]["widget_suggestions"],
-            "to": True,
+            "module": "ui.launcher", "trait": "camera_shortcut",
+            "from": False, "to": True,
             "reason": "camera is at least 20% of recorded launches",
         })
 
-    # Offer layout adjustments only as proposals; no automatic layout mutation.
-    if max(0, int(widget_counts.get("calendar", 0))) > max(0, int(widget_counts.get("notes", 0))) * 2:
+    calendar = max(0, int(widget_counts.get("calendar", 0)))
+    notes = max(0, int(widget_counts.get("notes", 0)))
+    if calendar >= 5 and calendar > notes * 2 and not traits.get("calendar_widget_pinned", False):
         suggestions.append({
-            "module": "ui.launcher",
-            "trait": "grid_columns",
-            "from": candidate["modules"]["ui.launcher"]["traits"]["grid_columns"],
-            "to": 4,
+            "module": "ui.launcher", "trait": "calendar_widget_pinned",
+            "from": False, "to": True,
             "reason": "calendar widget is used substantially more than notes",
         })
 
@@ -97,7 +88,7 @@ def apply(genome: dict, proposal: dict) -> dict:
         if trait not in ALLOWED_TRAITS[module]:
             raise ValueError(f"Trait is not mutable: {module}.{trait}")
         bounds = ALLOWED_TRAITS[module][trait]
-        if isinstance(bounds, tuple) and len(bounds) == 2 and all(isinstance(x, int) for x in bounds):
+        if all(isinstance(x, int) and not isinstance(x, bool) for x in bounds):
             if not bounds[0] <= int(value) <= bounds[1]:
                 raise ValueError(f"Value outside allowed range: {module}.{trait}")
         elif value not in bounds:
@@ -109,7 +100,7 @@ def apply(genome: dict, proposal: dict) -> dict:
 def main():
     parser = argparse.ArgumentParser(description="MAX Evolution safe proposal engine")
     parser.add_argument("command", choices=("propose", "approve", "rollback", "status"))
-    parser.add_argument("--usage", type=Path, help="Local aggregate JSON; only use with telemetry opt-in")
+    parser.add_argument("--usage", type=Path, help="Local aggregate JSON; only use after user consent")
     args = parser.parse_args()
     genome = load_json(GENOME, {})
     state = load_json(STATE, {"current": genome, "previous": None, "pending": None})
@@ -131,10 +122,11 @@ def main():
         updated = apply(state["current"], state["pending"])
         state["previous"] = state["current"]
         state["current"] = updated
-        state["pending"]["status"] = "approved"
+        approved = dict(state["pending"])
+        approved["status"] = "approved"
         HISTORY.parent.mkdir(parents=True, exist_ok=True)
         with HISTORY.open("a", encoding="utf-8") as log:
-            log.write(json.dumps(state["pending"], ensure_ascii=False) + "\n")
+            log.write(json.dumps(approved, ensure_ascii=False) + "\n")
         state["pending"] = None
         save_json(STATE, state)
         print("Approved configuration mutation saved.")
