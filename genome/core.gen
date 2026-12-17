@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "system": "GENE — MAX OS Evolution",
   "policy": {
     "telemetry": "disabled_by_default",
@@ -155,5 +155,137 @@
       "tournament_requires_user_confirmation": true,
       "stale_peer_timeout_seconds": 30
     }
+  },
+  "epigenetics": {
+    "immutable_base_genome": true,
+    "contexts": {
+      "work": {
+        "power": "balanced",
+        "notifications": "scheduled",
+        "experimentation": "low"
+      },
+      "gaming": {
+        "power": "performance_bounded",
+        "notifications": "allowlist",
+        "experimentation": "low"
+      },
+      "tournament": {
+        "power": "stable_performance",
+        "notifications": "critical_allowlist",
+        "experimentation": "off"
+      },
+      "training": {
+        "power": "balanced",
+        "notifications": "normal",
+        "experimentation": "sandbox_only"
+      },
+      "road": {
+        "power": "battery_aware",
+        "notifications": "normal",
+        "experimentation": "low"
+      },
+      "rest": {
+        "power": "quiet",
+        "notifications": "sleep_schedule",
+        "experimentation": "off"
+      }
+    },
+    "expression_changes_genome": false,
+    "context_switch_reversible": true
+  },
+  "evolution": {
+    "cycles": {
+      "micro": "daily",
+      "meso": "weekly",
+      "macro": "release_or_monthly",
+      "dream": "idle_window",
+      "hormesis": "weekly_opt_in"
+    },
+    "fitness_dimensions": [
+      "performance",
+      "reliability",
+      "energy",
+      "privacy",
+      "usability"
+    ],
+    "selection": "pareto_frontier_no_single_scalar_winner",
+    "max_mutations_per_cycle": 2,
+    "all_changes_require_owner_approval": true,
+    "dream_cycle": {
+      "sandbox_only": true,
+      "auto_apply": false
+    },
+    "genetic_drift": {
+      "cosmetic_only": true,
+      "disabled_in_tournament": true,
+      "accessibility_locked": true
+    },
+    "apoptosis": {
+      "archive_only": true,
+      "retention_notice_required": true,
+      "delete_user_data": false
+    },
+    "symbiogenesis": {
+      "parents_preserved": true,
+      "composite_requires_sandbox": true,
+      "owner_approval": true
+    },
+    "immune_memory": {
+      "known_bad_signatures": "quarantine_and_rollback",
+      "protect_red_list": true
+    }
+  },
+  "ecology": {
+    "resource_metabolism": [
+      "cpu",
+      "gpu",
+      "ram",
+      "cache",
+      "storage",
+      "network",
+      "sensors",
+      "power"
+    ],
+    "priority_budgets": true,
+    "throttle_before_pause": true,
+    "delete_user_data": false,
+    "fossils_restore_requires_signature_and_abi_validation": true,
+    "red_list_user_modules_protected": true
+  },
+  "ai": {
+    "advisor_module": "MAX AI",
+    "bridge": "API.py",
+    "endpoint_env": "MAX_AI_CHAT_URL",
+    "token_env": "MAX_AI_TOKEN",
+    "role": "analysis_and_explainable_proposals",
+    "can_apply_genes": false,
+    "can_execute_code": false,
+    "telemetry_access": "explicit_minimized_context_only",
+    "remote_endpoint_requires_https": true
+  },
+  "colony": {
+    "presence_beacons": {
+      "ttl_seconds_max": 30,
+      "raw_sensor_data": false,
+      "advertise_capabilities_only": true
+    },
+    "quorum_requires_authenticated_fresh_distinct_bodies": true,
+    "transports": [
+      "bluetooth_le",
+      "wifi_direct",
+      "local_network"
+    ],
+    "gene_transfer_pipeline": [
+      "authenticate",
+      "verify_signature",
+      "check_abi",
+      "quarantine",
+      "sandbox",
+      "owner_approval",
+      "stage",
+      "health_check"
+    ],
+    "executable_gene_transfer": false,
+    "fallback": "solo_phenotype"
   }
 }
