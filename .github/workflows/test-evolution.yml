@@ -3,6 +3,7 @@ name: GENE Evolution and esports tests
 on:
   push:
     paths:
+      - "API.py"
       - "evolution/**"
       - "genome/**"
       - "tests/**"
