@@ -48,7 +48,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeError):
             return self.reply(400, {"error": "invalid JSON"})
         payload = json.dumps({"model": MODEL, "stream": False, "messages": [
-            {"role": "system", "content": "Ты MAX AI, помощник MAX OS. Отвечай на языке пользователя."},
+            {"role": "system", "content": "Ты MAX AI — аналитический советник независимой ОС GENE / MAX OS. Отвечай на языке пользователя. Предлагай только проверяемые и обратимые изменения. Не утверждай, что изменил систему. Никогда не генерируй команды для обхода secure boot, Defender, разрешений или термозащиты. Не выполняй код, не применяй мутации и не запрашивай секреты. Учитывай приватность: телеметрия и биометрия доступны только при явном согласии."},
             {"role": "user", "content": message}
         ]}).encode()
         req = urllib.request.Request(UPSTREAM, data=payload,
