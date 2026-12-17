@@ -1,46 +1,40 @@
-# MAX Evolution — safe adaptive configuration prototype
+# GENE — MAX OS evolutionary architecture
 
-MAX Evolution is the adaptive-configuration engine for the MAX OS concept. The current implementation is a Python reference prototype; it is **not yet an Android service and is not integrated into a bootable ROM**.
+GENE is the working name for the MAX OS evolutionary layer. The target is an independent operating system, not an Android service or launcher add-on. Python files here are executable reference policy and tests; they are not yet a kernel, scheduler, driver stack, or bootable image.
 
-## Implemented now
+## Three bodies, one genome
 
-- Shared genome in `genome/core.gen`.
-- Local-only, aggregate category counters; no message, photo, file, screen or location content.
-- Explicit consent flag required on every analysis command.
-- Bounded suggestions for launcher shortcuts and widget placement.
-- Strict allow-list and type/range validation.
-- Explicit approve or reject step; proposals never apply themselves.
-- Atomic state-file writes, previous snapshot and rollback.
-- Append-only JSONL history for approved, rejected and rolled-back changes.
-- Kernel, boot, verified boot, radio, permissions and Defender policy are outside the mutation surface.
+- PC: game/runtime compute, input devices, capture and streaming.
+- Phone: communications, camera, companion control and network bridge.
+- Watch: opt-in biometric and haptic sensor endpoint.
 
-## Run locally
+The shared genome describes capabilities and preferences, not identical binaries. Each body needs its own native kernel port, drivers, power model and hardware adapter. Device discovery uses authenticated peers and freshness windows; proximity alone never enables tournament restrictions. Cross-device genes must be signed, capability-declared, quarantined, validated and explicitly approved before activation. A gene package is configuration/data, never executable code.
 
-From the repository root:
+## Esports phenotypes
 
-```bash
-python3 evolution/engine.py status
-python3 evolution/engine.py propose --consent --usage examples/evolution-usage.json
-python3 evolution/engine.py approve
-python3 evolution/engine.py rollback
-```
+- Max FPS: performance target within vendor thermal and power limits.
+- Max stability: prioritize frame pacing and low frame-time variance.
+- Max focus: allowlisted notifications and fewer interruptions.
+- Max battery: energy-aware resource budgets.
+- Training: opt-in session analytics and configuration comparisons.
+- Road: connectivity and battery balance across mobile use.
 
-To discard a suggestion instead of applying it:
+Tournament mode requires explicit match confirmation. An authenticated PC + phone + watch quorum can select coordinated colony_tournament state; without quorum, the system uses a solo phenotype. The system never disables thermal safeguards, emergency alerts, security protections or vendor limits.
 
-```bash
-python3 evolution/engine.py reject
-```
+## Evolution mechanisms
 
-The example usage file contains synthetic sample counters only. No telemetry is collected by this repository. A future Android integration must include a visible opt-in screen, a pause/delete control, retention limits and a local-only data store.
+1. Microevolution: aggregate, opt-in performance counters and user feedback.
+2. Mesoevolution: compare UI/configuration candidates and suggest compositions.
+3. Macroevolution: stage signed system/module updates with snapshots and verified rollback.
+4. Dream cycle: run candidate configurations in an isolated simulator or VM while idle; never experiment on live kernel/boot state.
+5. Immune memory: record crash signatures, bad configuration hashes and failed update IDs; quarantine matching candidates.
+6. Resource metabolism: enforce per-module CPU/GPU/RAM/network/storage/power budgets. Resource pressure may throttle or pause a module, never delete user data.
+7. Fossils / Red List: archive disabled modules and protect user-created modules from automatic cleanup.
 
-## Architecture roadmap
+## Run policy tests
 
-1. **Android bridge:** implement a non-privileged local Android service and UI for consent, pending proposals, approval and rollback.
-2. **Fitness evaluation:** measure task completion, app launch latency, battery impact, crash rate and explicit user feedback. Compare variants with controlled A/B tests; do not infer satisfaction from usage frequency alone.
-3. **Phenotype adapters:** separate profiles for phone, tablet, desktop and watch. Share the genome schema, not hardware drivers or kernel binaries.
-4. **Module composition:** allow only signed, declared-capability app/widget integrations; no runtime code injection or arbitrary module merging.
-5. **ROM integration:** package the service as a normal system component only after reproducible builds, SELinux policy review, signed OTA and verified rollback are available.
+    python3 -m unittest discover -s tests -p 'test_*.py' -v
 
-## Release boundary
+## Current engineering boundary
 
-This prototype changes JSON configuration only. It does not tune Linux scheduling, rewrite Android Framework, modify kernel/boot partitions, install apps, or flash devices. Those require separate platform integration and device-specific validation.
+The genome and phenotype policy are defined and tested as reference code. Native GENE kernel and scheduler, PC/phone/watch hardware ports, graphics/input/network drivers, secure boot, package manager, compositor, system settings, signed OTA, sandbox runtime, and device-specific builds remain separate platform work. No Android framework dependency is introduced by this architecture.
