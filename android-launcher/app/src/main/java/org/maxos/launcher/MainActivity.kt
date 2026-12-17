@@ -237,14 +237,14 @@ class MainActivity : Activity() {
         val cellWidth = (resources.displayMetrics.widthPixels - dp(44)) / 4
         val builtIns = listOf(
             Triple("MAX Проводник", "📁", { openFilePicker() }),
-            Triple("Настройки", "⚙️", { startSystemIntent(Intent(android.provider.Settings.ACTION_SETTINGS)) },
-            Triple("MAX Market", "🛍️", { showMaxPage("MAX Market", "Магазин приложений MAX. Каталог и установка приложений будут подключены в следующих версиях.") },
-            Triple("MaxGram", "✉️", { showMaxPage("MaxGram", "Отдельный мессенджер экосистемы MAX. Здесь появится вход через MAX ID и список чатов.") },
-            Triple("MAX AI", "✦", { showMaxPage("MAX AI", "ИИ-помощник MAX. Подключение к MAX AI API будет добавлено в следующем этапе.") },
-            Triple("Телефон", "☎️", { startSystemIntent(Intent(Intent.ACTION_DIAL)) },
-            Triple("Контакты", "👤", { startSystemIntent(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("content://contacts/people/"))) },
-            Triple("Сообщения", "💬", { startSystemIntent(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))) },
-            Triple("Браузер", "🌐", { startSystemIntent(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://example.com"))) }
+            Triple("Настройки", "⚙️", { startSystemIntent(Intent(android.provider.Settings.ACTION_SETTINGS)) }),
+            Triple("MAX Market", "🛍️", { showMaxPage("MAX Market", "Магазин приложений MAX. Каталог и установка приложений будут подключены в следующих версиях.") }),
+            Triple("MaxGram", "✉️", { showMaxPage("MaxGram", "Отдельный мессенджер экосистемы MAX. Здесь появится вход через MAX ID и список чатов.") }),
+            Triple("MAX AI", "✦", { showMaxPage("MAX AI", "ИИ-помощник MAX. Подключение к MAX AI API будет добавлено в следующем этапе.") }),
+            Triple("Телефон", "☎️", { startSystemIntent(Intent(Intent.ACTION_DIAL)) }),
+            Triple("Контакты", "👤", { startSystemIntent(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("content://contacts/people/"))) }),
+            Triple("Сообщения", "💬", { startSystemIntent(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))) }),
+            Triple("Браузер", "🌐", { startSystemIntent(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://example.com"))) })
         )
         builtIns.forEach { item ->
             val tile = LinearLayout(this).apply {
