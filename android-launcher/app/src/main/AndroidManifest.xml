@@ -12,6 +12,7 @@
         android:label="MAX Launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
+        <activity android:name=".DefenderActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
