@@ -203,7 +203,7 @@ class MainActivity : Activity() {
                 drawable.setBounds(0, 0, dp(34), dp(34))
                 setCompoundDrawables(null, drawable, null, null)
             }
-            icon.contentDescription = if (filteredLabelFallback()) "Значок приложения" else null
+            icon.contentDescription = info.loadLabel(packageManager)
             tile.addView(icon, LinearLayout.LayoutParams(dp(68), dp(68)))
             val label = TextView(this).apply {
                 text = info.loadLabel(packageManager)
