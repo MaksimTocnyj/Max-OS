@@ -180,7 +180,7 @@ class MainActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         val bottom = TextView(this).apply {
-            text = "MAX OS  •  Preview 0.3"
+            text = "MAX OS  •  Preview 0.3.2"
             textSize = 11f
             gravity = Gravity.CENTER
             setTextColor(Color.rgb(151, 169, 203))
@@ -207,7 +207,7 @@ class MainActivity : Activity() {
         }
         appGrid.removeAllViews()
         val builtInCount = addBuiltInApps(query)
-        val cellWidth = 0
+        val cellWidth = ((resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 44) / 3
         filtered.forEach { info ->
             val tile = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -271,7 +271,7 @@ class MainActivity : Activity() {
 
 
     private fun addBuiltInApps(query: String): Int {
-        val cellWidth = 0
+        val cellWidth = ((resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 44) / 3
         val builtIns = listOf(
             Triple("MAX Проводник", "📁", { openFilePicker() }),
             Triple("Настройки", "⚙️", { startSystemIntent(Intent(android.provider.Settings.ACTION_SETTINGS)) }),
@@ -343,7 +343,7 @@ class MainActivity : Activity() {
         if (!::widgetBoard.isInitialized) return
         widgetBoard.removeAllViews()
         val selected = widgetPrefs.getStringSet("selected", setOf("Часы", "Батарея", "Быстрые действия")) ?: emptySet()
-        selected.forEach { name ->
+        widgetOptions.filter { selected.contains(it) }.forEach { name ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(15), dp(11), dp(15), dp(11))
