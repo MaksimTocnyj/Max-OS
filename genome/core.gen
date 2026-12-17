@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "system": "MAX OS Evolution",
+  "schema_version": 2,
+  "system": "GENE — MAX OS Evolution",
   "policy": {
     "telemetry": "disabled_by_default",
     "storage": "local_only",
@@ -37,11 +37,123 @@
         "protection_level": "standard",
         "allow_network_vpn_suggestions": true
       }
+    },
+    "esports.tournament": {
+      "version": "0.1.0",
+      "enabled": true,
+      "traits": {
+        "profiles": [
+          "max_fps",
+          "max_stability",
+          "max_focus",
+          "max_battery"
+        ],
+        "default_profile": "max_stability",
+        "mute_noncritical_notifications": true,
+        "pause_background_updates": true,
+        "lock_configuration_during_match": true,
+        "rollback_known_bad_profiles": true
+      }
+    },
+    "esports.training": {
+      "version": "0.1.0",
+      "enabled": true,
+      "traits": {
+        "session_tracking": "opt_in_manual_or_game_integration",
+        "metrics": [
+          "fps",
+          "frame_time",
+          "ping",
+          "packet_loss",
+          "temperature",
+          "crash_count"
+        ],
+        "coaching": "post_session_only",
+        "replay_analysis": "local_opt_in"
+      }
+    },
+    "esports.body": {
+      "version": "0.1.0",
+      "enabled": true,
+      "traits": {
+        "biometrics_source": "paired_user_authorized_watch",
+        "metrics": [
+          "heart_rate",
+          "hrv",
+          "sleep_duration"
+        ],
+        "medical_inference": false,
+        "alerts": "user_configurable_non_diagnostic"
+      }
+    },
+    "evolution.dreams": {
+      "version": "0.1.0",
+      "enabled": true,
+      "traits": {
+        "schedule": "user_defined_idle_window",
+        "sandbox_only": true,
+        "apply_requires_approval": true,
+        "simulate_configurations": true,
+        "no_live_kernel_mutation": true
+      }
+    },
+    "evolution.immunity": {
+      "version": "0.1.0",
+      "enabled": true,
+      "traits": {
+        "remember_crashes": true,
+        "quarantine_untrusted_genes": true,
+        "protect_user_modules": true,
+        "auto_rollback_known_bad_user_config": true
+      }
+    },
+    "resource.metabolism": {
+      "version": "0.1.0",
+      "enabled": true,
+      "traits": {
+        "resource_classes": [
+          "cpu",
+          "gpu",
+          "ram",
+          "storage",
+          "network",
+          "sensors",
+          "power"
+        ],
+        "policy": "priority_budgets",
+        "kill_user_data_never": true,
+        "fossilize_unused_modules": true
+      }
     }
   },
   "device": {
     "form_factor": "phone",
     "hardware_profile": "device-specific",
     "portability": "shared-genome-device-adapter"
+  },
+  "ecosystem": {
+    "shared_genome": true,
+    "device_bodies": [
+      "pc",
+      "phone",
+      "watch"
+    ],
+    "sync_transport": [
+      "local_network",
+      "bluetooth_le",
+      "wifi_direct"
+    ],
+    "peer_discovery": "opt_in_authenticated_quorum",
+    "cross_device_transfer": "signed_gene_package_quarantine",
+    "device_roles": {
+      "pc": "compute_and_gameplay",
+      "phone": "communications_and_capture",
+      "watch": "biometrics_and_haptics"
+    },
+    "quorum": {
+      "minimum_devices": 2,
+      "tournament_requires_user_confirmation": true,
+      "stale_peer_timeout_seconds": 30
+    }
   }
 }
