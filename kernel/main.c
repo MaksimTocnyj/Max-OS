@@ -1,75 +1,56 @@
 #include <stdint.h>
+#include "maxos/boot.h"
+#include "maxos/version.h"
 
-/* Freestanding MAX OS kernel bootstrap. No libc or Linux kernel APIs. */
+static volatile uint16_t *const vga = (uint16_t *)0xB8000;
+static uint16_t cursor;
 
-#if defined(__x86_64__)
-static inline void outb(uint16_t port, uint8_t value) {
-    __asm__ volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
+static void putc(char c, uint8_t color) {
+    if (c == '\n') { cursor = (uint16_t)(((cursor / 80) + 1) * 80); return; }
+    if (cursor < 80 * 25) vga[cursor++] = (uint16_t)((uint16_t)color << 8) | (uint8_t)c;
 }
 
-static inline uint8_t inb(uint16_t port) {
-    uint8_t value;
-    __asm__ volatile ("inb %1, %0" : "=a"(value) : "Nd"(port));
-    return value;
+static void write(const char *s, uint8_t color) {
+    while (*s) putc(*s++, color);
 }
 
 static void serial_init(void) {
-    outb(0x3F9, 0x00);
-    outb(0x3FB, 0x80);
-    outb(0x3F8, 0x03);
-    outb(0x3F9, 0x00);
-    outb(0x3FB, 0x03);
-    outb(0x3FA, 0xC7);
-    outb(0x3FC, 0x0B);
+    const uint16_t p = 0x3F8;
+    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x00), "Nd"(p + 1));
+    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x80), "Nd"(p + 3));
+    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x03), "Nd"(p));
+    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x00), "Nd"(p + 1));
+    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)0x03), "Nd"(p + 3));
 }
-
-static void serial_write_char(char c) {
-    for (uint32_t spin = 0; spin < 1000000; ++spin) {
-        if (inb(0x3FD) & 0x20) {
-            outb(0x3F8, (uint8_t)c);
-            return;
-        }
-    }
+static void serial_char(char c) {
+    uint8_t ready;
+    do { __asm__ volatile ("inb %1, %0" : "=a"(ready) : "Nd"((uint16_t)0x3FD)); }
+    while (!(ready & 0x20));
+    __asm__ volatile ("outb %0, %1" : : "a"((uint8_t)c), "Nd"((uint16_t)0x3F8));
 }
-
 static void serial_write(const char *s) {
-    while (*s) {
-        if (*s == '\n') serial_write_char('\r');
-        serial_write_char(*s++);
-    }
+    while (*s) { if (*s == '\n') serial_char('\r'); serial_char(*s++); }
 }
-#else
-static void serial_init(void) {}
-static void serial_write(const char *s) { (void)s; }
-#endif
 
 __attribute__((noreturn))
 void kernel_panic(const char *reason) {
-    serial_write("\n[MAX OS] KERNEL PANIC: ");
+    write("\nGENE KERNEL PANIC: ", 0x4F);
+    write(reason ? reason : "unknown", 0x4F);
+    serial_write("\nGENE KERNEL PANIC: ");
     serial_write(reason ? reason : "unknown");
-    serial_write("\n");
-    for (;;) {
-#if defined(__x86_64__)
-        __asm__ volatile ("cli; hlt");
-#else
-        for (;;) { }
-#endif
-    }
+    for (;;) __asm__ volatile ("cli; hlt");
 }
 
-/* Invoked by the architecture-specific boot entry once handoff is complete. */
 __attribute__((noreturn))
-void kernel_main(void) {
+void kernel_main(uint32_t magic, uint32_t info_address) {
     serial_init();
-    serial_write("\nMAX OS kernel bootstrap\n");
-    serial_write("Architecture: x86_64\n");
-    serial_write("Milestone: serial console initialization\n");
-
-    for (;;) {
-#if defined(__x86_64__)
-        __asm__ volatile ("hlt");
-#else
-        for (;;) { }
-#endif
-    }
+    if (magic != MAXOS_MULTIBOOT2_BOOT_MAGIC) kernel_panic("invalid boot protocol");
+    if (info_address == 0) kernel_panic("missing boot information");
+    write("MAX OS / GENE kernel\n", 0x0B);
+    write("Independent x86_64 kernel bootstrap\n", 0x0F);
+    write("Version: " MAXOS_VERSION_STRING "\n", 0x0F);
+    write("Boot protocol: Multiboot2 OK\n", 0x0A);
+    write("Serial console: OK\n", 0x0A);
+    serial_write("MAXOS_BOOT_OK " MAXOS_VERSION_STRING "\n");
+    for (;;) __asm__ volatile ("hlt");
 }
