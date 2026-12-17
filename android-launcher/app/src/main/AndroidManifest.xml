@@ -13,6 +13,8 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity android:name=".DefenderActivity" android:exported="false" />
+        <activity android:name=".MaxPhoneActivity" android:exported="false" />
+        <activity android:name=".MaxTerminalActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
